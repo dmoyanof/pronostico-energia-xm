@@ -209,8 +209,15 @@ st.markdown(f"""<div class="encabezado"><div>
 # El control del simulador está en una tarjeta más abajo (la guía UI deja la barra lateral
 # cerrada). Streamlit guarda su valor en session_state, así que aquí ya podemos leerlo.
 participacion = st.session_state.get("participacion", 5)
+# ¿Cuántos MWh de error se ahorran con el modelo? (backtest, todo el país)
+mwh_ahorrados_8sem = ((bt_base - real_bt).abs().sum() - (bt_modelo - real_bt).abs().sum())
+# Ahorro en las semanas de prueba, valorado al precio de bolsa de ESAS horas (fue un período caro)
 ahorro_8sem = (m_base["costo_error_MCOP"] - m_mod["costo_error_MCOP"]) * participacion / 100
-ahorro_anual = ahorro_8sem * 52 / metricas["semanas_prueba"]
+# Ahorro anual más honesto: MWh ahorrados llevados a un año × precio PROMEDIO de los 2 años de datos
+# (un año barato, 2025, y uno caro, 2026), en vez de suponer que todo el año tendrá precios de El Niño.
+precio_ref = horario["precio_cop_kwh"].mean()
+mwh_anual = mwh_ahorrados_8sem * 52 / metricas["semanas_prueba"]
+ahorro_anual = mwh_anual * participacion / 100 * precio_ref * 1000 / 1e6   # COP/kWh×1000 = COP/MWh → M COP
 
 # ---------------------------------------------------------------------------
 # Fila de KPIs
@@ -227,8 +234,9 @@ kpi(c[2], "Costo en bolsa · 30 días", fmt(ult30["costo_bolsa_mcop"].sum() / 1e
 kpi(c[3], "Error del modelo (MAPE)", fmt(m_mod["MAPE_pct"], 1), "%",
     f'Línea base: {fmt(m_base["MAPE_pct"], 1)} % · <span class="baja">'
     f'{(1 - m_mod["MAPE_pct"] / m_base["MAPE_pct"]) * 100:.0f} % menos error</span>', AMBAR)
-kpi(c[4], f"Ahorro anual · {participacion} % del mercado", fmt(ahorro_anual), "M COP",
-    f"{fmt(ahorro_8sem)} M COP en las {metricas['semanas_prueba']} semanas de prueba", VERDE)
+kpi(c[4], f"Ahorro anual estimado · {participacion} % del mercado", fmt(ahorro_anual), "M COP",
+    f"Al precio promedio de 2 años ({fmt(precio_ref)} COP/kWh) · {fmt(ahorro_8sem)} M COP "
+    f"en las {metricas['semanas_prueba']} semanas de prueba", VERDE)
 
 # ---------------------------------------------------------------------------
 # Simulador de negocio (antes en la barra lateral): mueve la tarjeta "Ahorro anual"
@@ -236,12 +244,17 @@ kpi(c[4], f"Ahorro anual · {participacion} % del mercado", fmt(ahorro_anual), "
 st.write("")
 with st.container(border=True):
     t, ctrl = st.columns([1.3, 2], vertical_alignment="center")
-    t.markdown('<p class="titulo-panel">🧮 Simulador de negocio</p>'
-               '<p class="sub-panel">¿Cuánto vale pronosticar mejor para un comercializador? Mueve su '
-               'participación en el mercado y mira la tarjeta <b>Ahorro anual</b>. Supuesto: cada MWh mal '
-               'pronosticado se liquida a precio de bolsa (orden de magnitud; parte se cubre con contratos).</p>',
-               unsafe_allow_html=True)
+    t.markdown('<p class="titulo-panel">🧮 Simulador de Negocio para Gran Comercializador</p>'
+               '<p class="sub-panel">Mueve el tamaño de la comercializadora (su % del mercado) y mira en la '
+               'tarjeta <b>Ahorro anual estimado</b> cuánto ahorraría al año usando este modelo en vez de '
+               '"repetir la semana pasada".</p>', unsafe_allow_html=True)
     ctrl.slider("Participación del comercializador en el mercado (%)", 1, 30, 5, key="participacion")
+    ctrl.markdown(
+        '<p class="sub-panel"><b>Léelo como orden de magnitud, no como promesa.</b> '
+        '① Suponemos que todo el error se compra o vende en bolsa; en la realidad buena parte se cubre '
+        'con contratos. ② La comparación es contra un método ingenuo; una empresa grande ya pronostica '
+        'mejor, así que su ahorro real sería menor. ③ Usamos el precio promedio de los 2 años de datos: con los '
+        'precios altos de El Niño el ahorro sube, y en años de lluvia baja.</p>', unsafe_allow_html=True)
 
 st.write("")
 

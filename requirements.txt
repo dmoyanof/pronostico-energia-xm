@@ -1,0 +1,10 @@
+# Librerías del caso "Pronóstico del mercado eléctrico XM"
+pydataxm>=0.3.19      # cliente oficial de la API pública de XM
+pandas>=2.2           # tablas de datos
+pyarrow>=15           # guardar en formato Parquet (rápido y liviano)
+python-dotenv>=1.0    # leer el archivo .env con el token
+influxdb-client>=1.44 # escribir en InfluxDB 2.x (Fase 2)
+holidays>=0.60        # festivos de Colombia (Fase 2)
+scikit-learn>=1.5     # modelo de pronóstico (Fase 4)
+plotly>=6.0          # gráficos (Fase 5)
+streamlit>=1.50       # reporte web (Fase 5)

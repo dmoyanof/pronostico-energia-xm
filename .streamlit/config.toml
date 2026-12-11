@@ -1,0 +1,17 @@
+# Tema oscuro según la guía UI (guia_ui_streamlit.md). Streamlit lo lee al arrancar.
+[theme]
+base = "dark"
+primaryColor = "#10B981"              # esmeralda: slider, botones y acentos
+backgroundColor = "#0B0F19"           # fondo de la página (casi negro azulado)
+secondaryBackgroundColor = "#111827"  # fondo de tarjetas y widgets
+textColor = "#F1F5F9"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"               # oculta el menú de desarrollador

@@ -1,0 +1,8 @@
+from(bucket: "xm_mercado")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "mercado_horario" and r._field == "precio_escasez_cop_kwh")
+  |> group()
+  |> sort(columns: ["_time"])
+  |> aggregateWindow(every: ${agregacion}, fn: mean, createEmpty: false)
+  |> keep(columns: ["_time", "_value"])
+  |> rename(columns: {_value: "Precio de escasez"})

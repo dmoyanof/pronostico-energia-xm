@@ -1,0 +1,30 @@
+{
+  "corte": "2026-10-10 23:00:00-05:00",
+  "semanas_prueba": 8,
+  "metricas": {
+    "linea_base_semana_pasada": {
+      "MAE_MWh": 344.4,
+      "MAPE_pct": 3.38,
+      "sesgo_MWh": -60.3,
+      "costo_error_MCOP": 263314.0
+    },
+    "modelo_gradient_boosting": {
+      "MAE_MWh": 262.6,
+      "MAPE_pct": 2.6,
+      "sesgo_MWh": -79.0,
+      "costo_error_MCOP": 205227.0
+    }
+  },
+  "importancia": {
+    "rel_168": 34.4,
+    "rel_336": 26.8,
+    "hora": 22.6,
+    "es_festivo": 7.0,
+    "dia_semana": 5.7,
+    "post_festivo": 0.5,
+    "temporada_fin_anio": 0.0,
+    "vispera_festivo": -0.2,
+    "anio_sen": -1.2,
+    "anio_cos": -2.3
+  }
+}

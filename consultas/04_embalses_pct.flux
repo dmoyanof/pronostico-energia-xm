@@ -1,0 +1,6 @@
+from(bucket: "xm_mercado")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "sistema_diario" and r._field == "embalses_pct")
+  |> group()
+  |> sort(columns: ["_time"])
+  |> last()
